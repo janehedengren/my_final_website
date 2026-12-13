@@ -1,0 +1,291 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Running Pace Calculator</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #eef3f7;
+            color: #263747;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #19324d;
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+        }
+
+        .navigation {
+            text-align: center;
+            padding: 16px;
+            background-color: #294967;
+        }
+
+        .navigation a {
+            color: white;
+            text-decoration: none;
+            margin: 0 12px;
+            font-weight: bold;
+        }
+
+        .navigation a:hover {
+            color: #8ecae6;
+        }
+
+        .calculator {
+            background-color: white;
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            margin-top: 8px;
+            box-sizing: border-box;
+            border: 1px solid #b7c5d1;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 14px;
+            background-color: #294967;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 17px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #19324d;
+        }
+
+        #results {
+            display: none;
+            background-color: #e6f0f7;
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            line-height: 1.8;
+        }
+
+        #error {
+            color: #b42318;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+        }
+
+        footer a {
+            color: #294967;
+        }
+
+        @media (max-width: 650px) {
+            .calculator {
+                margin: 20px;
+                padding: 20px;
+            }
+
+            .navigation a {
+                display: inline-block;
+                margin: 6px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Website Header -->
+    <header>
+        <h1>Running Pace Calculator</h1>
+        <p>Turn your race goals into a pace plan.</p>
+    </header>
+
+    <!-- Navigation to Other Website Pages -->
+    <div class="navigation">
+        <a href="index.html">Home</a>
+        <a href="resume.html">My Resume</a>
+        <a href="scratch.html">Science of Running</a>
+    </div>
+
+    <!-- Main Calculator -->
+    <div class="calculator">
+
+        <h2>Calculate Your Goal Pace</h2>
+
+        <p>
+            Enter your race distance and goal finish time to calculate
+            the pace you need to run.
+        </p>
+
+        <label for="distance">Race Distance</label>
+
+        <select id="distance">
+            <option value="1.60934">1 Mile</option>
+            <option value="3.21869">2 Miles</option>
+            <option value="3">3K</option>
+            <option value="5">5K</option>
+            <option value="6">6K</option>
+            <option value="10">10K</option>
+            <option value="21.0975">Half Marathon</option>
+            <option value="42.195">Marathon</option>
+        </select>
+
+        <label for="minutes">Goal Time - Minutes</label>
+        <input
+            type="number"
+            id="minutes"
+            min="0"
+            step="1"
+            placeholder="Example: 18">
+
+        <label for="seconds">Goal Time - Seconds</label>
+        <input
+            type="number"
+            id="seconds"
+            min="0"
+            max="59"
+            step="1"
+            placeholder="Example: 30">
+
+        <button onclick="calculatePace()">
+            Calculate My Pace
+        </button>
+
+        <button onclick="resetCalculator()">
+            Start Over
+        </button>
+
+        <p id="error" role="alert"></p>
+
+        <!-- Results Appear Here -->
+        <div id="results" aria-live="polite">
+            <h3>Your Goal Pace</h3>
+
+            <p id="milePace"></p>
+            <p id="kmPace"></p>
+            <p id="lapPace"></p>
+            <p id="finishTime"></p>
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Created for The Science of Running Website</p>
+        <a href="scratch.html">Return to Science of Running</a>
+    </footer>
+
+    <!-- Calculator JavaScript -->
+    <script>
+
+        // Converts seconds into minutes and seconds
+        function formatTime(totalSeconds) {
+            let roundedSeconds = Math.round(totalSeconds);
+            let minutes = Math.floor(roundedSeconds / 60);
+            let seconds = roundedSeconds % 60;
+
+            return minutes + ":" + String(seconds).padStart(2, "0");
+        }
+
+        // Calculates running paces
+        function calculatePace() {
+
+            let distance = Number(
+                document.getElementById("distance").value
+            );
+
+            let minutesInput = document.getElementById("minutes").value;
+            let secondsInput = document.getElementById("seconds").value;
+
+            let minutes = Number(minutesInput);
+            let seconds = Number(secondsInput);
+
+            let totalSeconds = (minutes * 60) + seconds;
+
+            // Check that the user entered a valid time
+            if (
+                minutesInput === "" ||
+                secondsInput === "" ||
+                !Number.isInteger(minutes) ||
+                !Number.isInteger(seconds) ||
+                minutes < 0 ||
+                seconds < 0 ||
+                seconds > 59 ||
+                totalSeconds <= 0
+            ) {
+                document.getElementById("error").textContent =
+                    "Please enter a valid goal time.";
+
+                document.getElementById("results").style.display = "none";
+                return;
+            }
+
+            // Calculate pace per mile, kilometer, and 400 meters
+            let milePace = totalSeconds / (distance / 1.60934);
+            let kmPace = totalSeconds / distance;
+            let lapPace = totalSeconds / (distance * 1000 / 400);
+
+            // Display results
+            document.getElementById("milePace").innerHTML =
+                "<strong>Per Mile:</strong> " + formatTime(milePace);
+
+            document.getElementById("kmPace").innerHTML =
+                "<strong>Per Kilometer:</strong> " + formatTime(kmPace);
+
+            document.getElementById("lapPace").innerHTML =
+                "<strong>Per 400m Lap:</strong> " + formatTime(lapPace);
+
+            document.getElementById("finishTime").innerHTML =
+                "<strong>Goal Finish Time:</strong> " + formatTime(totalSeconds);
+
+            document.getElementById("error").textContent = "";
+            document.getElementById("results").style.display = "block";
+        }
+
+        // Clears the calculator
+        function resetCalculator() {
+
+            document.getElementById("distance").selectedIndex = 0;
+            document.getElementById("minutes").value = "";
+            document.getElementById("seconds").value = "";
+
+            document.getElementById("results").style.display = "none";
+            document.getElementById("error").textContent = "";
+        }
+
+    </script>
+
+</body>
+</html>
+
